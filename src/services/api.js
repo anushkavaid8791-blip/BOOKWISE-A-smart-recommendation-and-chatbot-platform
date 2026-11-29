@@ -61,6 +61,16 @@ export const booksAPI = {
 
 // Recommendations Endpoints
 export const recAPI = {
+  // AI-generated diverse trending books (changes on each call)
+  getTrending: async (limit = 8) => {
+    const res = await api.get(`/recommendations/trending?limit=${limit}`);
+    return res.data?.books || [];
+  },
+  // AI-generated featured authors (diverse, changes on each call)
+  getFeaturedAuthors: async () => {
+    const res = await api.get('/recommendations/authors');
+    return res.data?.authors || [];
+  },
   byGenre: async (genre) => {
     const res = await api.get(`/recommendations/genre?genre=${encodeURIComponent(genre)}`);
     return res.data?.recommendations || [];

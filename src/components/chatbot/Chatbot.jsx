@@ -21,156 +21,8 @@ const LANGUAGES = [
   { id: "fr", label: "🇫🇷 Français" }
 ];
 
-function getClientSideFallback(query, lang = "auto") {
-  const lower = (query || "").toLowerCase();
-  const isHindi = /[\u0900-\u097F]/.test(query) || lang === "hi";
-  const isHinglish = !isHindi && (
-    lower.includes("mujhe") || lower.includes("batao") || lower.includes("kitab") ||
-    lower.includes("karo") || lower.includes("hai") || lower.includes("kaisi") ||
-    lower.includes("karein") || lower.includes("padhna") || lower.includes("chahiye") ||
-    lower.includes("yaar") || lower.includes("bhai")
-  );
 
-  const categories = [
-    {
-      keys: ["horror", "bhoot", "darawani", "scary", "ghost", "creepy", "fear", "haunted"],
-      hindi: "अगर आपको डर और रोंगटे खड़े कर देने वाली हॉरर किताबें पसंद हैं, तो ये क्लासिक्स जरूर पढ़ें:",
-      hinglish: "Agar aapko spine-chilling aur darawani stories pasand hain, toh yeh classic horror masterworks padhein:",
-      english: "If you love atmospheric chills, spine-tingling suspense, and gothic horror:",
-      books: [
-        { title: "Dracula", author: "Bram Stoker", reason: "Transylvania ke vampire count ki classic gothic horror kahani." },
-        { title: "Frankenstein", author: "Mary Shelley", reason: "Ek scientist aur uske banaye monstrous jeev ki iconic tragedy." },
-        { title: "The Haunting of Hill House", author: "Shirley Jackson", reason: "Ek purani haveli mein darr aur psychological horror." }
-      ]
-    },
-    {
-      keys: ["mystery", "thriller", "suspense", "detective", "crime", "jasoosi", "khoon", "investigation"],
-      hindi: "रहस्य, सस्पेंस और जासूसी की दुनिया के बेहतरीन उपन्यास:",
-      hinglish: "Suspense aur mind-bending mystery ke liye yeh thrillers sabse best rahenge:",
-      english: "For edge-of-your-seat mystery, clever sleuthing, and thrilling twists:",
-      books: [
-        { title: "The Hound of the Baskervilles", author: "Arthur Conan Doyle", reason: "Sherlock Holmes aur Watson ka sabse mashhoor moorland case." },
-        { title: "And Then There Were None", author: "Agatha Christie", reason: "Ek sunsan island par 10 ajnabi aur ek anjaan qatil ka suspense." },
-        { title: "The Big Sleep", author: "Raymond Chandler", reason: "Classic noir detective Philip Marlowe ki gritty investigation." }
-      ]
-    },
-    {
-      keys: ["scifi", "sci-fi", "science", "space", "future", "alien", "galaxy", "technology", "time travel"],
-      hindi: "भविष्य, ब्रह्मांड और विज्ञान कथा (Sci-Fi) की कालजयी कृतियां:",
-      hinglish: "Cosmic adventure aur futuristic technology ke liye yeh epic sci-fi novels padhein:",
-      english: "For mind-expanding sci-fi adventures, cosmic exploration, and distant worlds:",
-      books: [
-        { title: "Dune", author: "Frank Herbert", reason: "Arrakis ke registhan aur spice par kabze ki epic political sci-fi saga." },
-        { title: "Project Hail Mary", author: "Andy Weir", reason: "Ek akela astronaut jo humanity ko bachane ke liye space mission par hai." },
-        { title: "1984", author: "George Orwell", reason: "Totalitarian surveillance aur Big Brother par timeless dystopian thriller." }
-      ]
-    },
-    {
-      keys: ["romance", "love", "pyar", "ishq", "dil", "romantic", "couple", "relationship"],
-      hindi: "हृदयस्पर्शी प्रेम, भावनाएं और मिठास से भरी प्रेम कहानियां:",
-      hinglish: "Dil ko chhoo lene wali pyari aur emotional love stories:",
-      english: "Delightful wit, passionate journeys, and unforgettable romantic connections:",
-      books: [
-        { title: "Pride and Prejudice", author: "Jane Austen", reason: "Elizabeth Bennet aur Mr. Darcy ka timeless banter aur prem." },
-        { title: "Normal People", author: "Sally Rooney", reason: "Do dosto ke beech saalo tak chalne wala tender aur realistic prem." },
-        { title: "Jane Eyre", author: "Charlotte Brontë", reason: "Swabhiman, himmat aur sachi mohabbat ki amar dastan." }
-      ]
-    },
-    {
-      keys: ["self-help", "habit", "success", "productivity", "mind", "motivation", "aadat", "kamyabi", "focus"],
-      hindi: "व्यक्तिगत विकास, सफलता और नई आदतों का निर्माण करने वाली सर्वश्रेष्ठ पुस्तकें:",
-      hinglish: "Apni productivity, mindset aur daily habits ko transform karne ke liye best books:",
-      english: "High-impact guides to mastering your habits, focus, and personal growth:",
-      books: [
-        { title: "Atomic Habits", author: "James Clear", reason: "Chhote badlao se zindagi mein miraculous results pane ka roadmap." },
-        { title: "The Psychology of Money", author: "Morgan Housel", reason: "Dhan, lalach aur financial freedom par timeless wisdom." },
-        { title: "Ikigai", author: "Héctor García & Francesc Miralles", reason: "Lambi, khushhal aur maqsad-bhari zindagi jeene ka Japani rahasya." }
-      ]
-    },
-    {
-      keys: ["hindi", "desi", "premchand", "indian", "upanyas", "bharat", "sahitya"],
-      hindi: "भारतीय साहित्य और मुंशी प्रेमचंद की अमर और प्रतिष्ठित रचनाएं:",
-      hinglish: "Desi literature aur timeless Indian classics jo har reader ko padhni chahiye:",
-      english: "Masterpieces of rich Indian literature and social storytelling:",
-      books: [
-        { title: "Godan", author: "Munshi Premchand", reason: "Bhartiya kisaan Hori ke sangharsh aur samaj ka aaina dikhane wala maha-upanyas." },
-        { title: "Gunahon Ka Devta", author: "Dharamvir Bharati", reason: "Chandar aur Sudha ke nishpap prem ki sabse dardnak kahani." },
-        { title: "Rashmirathi", author: "Ramdhari Singh Dinkar", reason: "Mahabharat ke veer Karna ke shaurya par likha gaya prerna-dayak kaavya." }
-      ]
-    },
-    {
-      keys: ["philosophy", "life", "zindagi", "meaning", "wisdom", "soul", "mindset", "darshan"],
-      hindi: "जीवन का दर्शन, आत्म-मंथन और मन की शांति देने वाली महान पुस्तकें:",
-      hinglish: "Zindagi ke gahre arth, shanti aur inner strength samajhne ke liye philosophical masterworks:",
-      english: "Profound philosophical works exploring meaning, resilience, and wisdom:",
-      books: [
-        { title: "Meditations", author: "Marcus Aurelius", reason: "Stoic philosophy aur mushkil halat mein shaant rehne ki private diary." },
-        { title: "Man's Search for Meaning", author: "Viktor E. Frankl", reason: "Zindagi ke sabse andhere mod par bhi jeene ki wajah dhoondne ka message." },
-        { title: "Siddhartha", author: "Hermann Hesse", reason: "Aatma-gyan aur nadi ke kinaare shanti paane ki spiritual journey." }
-      ]
-    },
-    {
-      keys: ["comedy", "funny", "laugh", "haso", "humor", "light", "mazedar"],
-      hindi: "हल्की-फुल्की, मजेदार और चेहरे पर मुस्कान ला देने वाली कॉमिक पुस्तकें:",
-      hinglish: "Mood fresh karne aur dil khol kar hasne ke liye funny & witty books:",
-      english: "Witty, laugh-out-loud satirical humor to brighten your day:",
-      books: [
-        { title: "The Hitchhiker's Guide to the Galaxy", author: "Douglas Adams", reason: "Space mein towel ke saath cosmic humor ki ultimate ride." },
-        { title: "Three Men in a Boat", author: "Jerome K. Jerome", reason: "River Thames par 3 dosto aur ek dog ki comical holiday trip." },
-        { title: "The Code of the Woosters", author: "P.G. Wodehouse", reason: "Bertie Wooster aur genius butler Jeeves ka unmatched comic banter." }
-      ]
-    },
-    {
-      keys: ["fantasy", "magic", "sword", "dragon", "wizard", "jaadu"],
-      hindi: "जादुई दुनिया, रोमांचक गाथाएं और महाकाव्य फैंटेसी:",
-      hinglish: "Magical worlds aur breath-taking adventures ke liye yeh fantasy books padhein:",
-      english: "Immersive magical realms, legendary heroes, and mythical wonders:",
-      books: [
-        { title: "The Hobbit", author: "J.R.R. Tolkien", reason: "Bilbo Baggins ki cozy magar thrilling Middle-earth adventure." },
-        { title: "The Name of the Wind", author: "Patrick Rothfuss", reason: "Kvothe ke jaadu, sangharsh aur sangeet ki poetic fantasy kahani." },
-        { title: "A Wizard of Earthsea", author: "Ursula K. Le Guin", reason: "Jaadu aur apne andar ke andhere ko jeetne ki classic story." }
-      ]
-    }
-  ];
 
-  for (const cat of categories) {
-    if (cat.keys.some(k => lower.includes(k))) {
-      let text = cat.english;
-      if (isHindi) text = cat.hindi;
-      else if (isHinglish) text = cat.hinglish;
-      return { text, books: cat.books };
-    }
-  }
-
-  // Default varied response if no keyword matched
-  if (isHindi) {
-    return {
-      text: "आपके लिए साहित्य की चुनिंदा और बहुचर्चित रचनाएं:",
-      books: [
-        { title: "The Alchemist", author: "Paulo Coelho", reason: "अपने सपनों और दिल की आवाज़ सुनने की अमर प्रेरणादायक कथा।" },
-        { title: "Godan", author: "Munshi Premchand", reason: "भारतीय ग्रामीण जीवन और मानवता का महान दस्तावेज।" }
-      ]
-    };
-  }
-
-  if (isHinglish) {
-    return {
-      text: "Aapke liye BookWise AI ki taraf se handpicked diverse books:",
-      books: [
-        { title: "Atomic Habits", author: "James Clear", reason: "Daily habits aur mindset transform karne ka practical guide." },
-        { title: "The Alchemist", author: "Paulo Coelho", reason: "Apne sapno ko follow karne ki ek dilchasp aur inspiring journey." }
-      ]
-    };
-  }
-
-  return {
-    text: "Here are universally acclaimed recommendations across genres for you:",
-    books: [
-      { title: "To Kill a Mockingbird", author: "Harper Lee", reason: "A gripping and tender masterwork exploring morality and empathy." },
-      { title: "Project Hail Mary", author: "Andy Weir", reason: "A delightfully smart and optimistic space survival journey." }
-    ]
-  };
-}
 
 function Chatbot({ onReadBook }) {
   const [messages, setMessages] = useState([
@@ -270,14 +122,19 @@ function Chatbot({ onReadBook }) {
       }
     } catch (err) {
       console.warn("Chatbot request failed:", err);
-      const fallback = getClientSideFallback(textToSend, selectedLang);
+      const isHindi = /[\u0900-\u097F]/.test(textToSend) || selectedLang === "hi";
+      const isHinglish = !isHindi && (
+        textToSend.includes("batao") || textToSend.includes("kitab") ||
+        textToSend.includes("yaar") || textToSend.includes("bhai") || textToSend.includes("karo")
+      );
+      const errorMsg = isHindi
+        ? "क्षमा करें! अभी BookWise AI से जुड़ने में समस्या हो रही है। कृपया कुछ देर बाद पुनः प्रयास करें।"
+        : isHinglish
+        ? "Oops yaar! Abhi server se connect nahi ho raha. Thodi der baad try karo 🙏"
+        : "Oops! Could not connect to BookWise AI right now. Please check your internet and try again.";
       setMessages((prev) => [
         ...prev,
-        {
-          sender: "bot",
-          text: fallback.text,
-          books: fallback.books
-        }
+        { sender: "bot", text: errorMsg, books: [] }
       ]);
     } finally {
       setLoading(false);

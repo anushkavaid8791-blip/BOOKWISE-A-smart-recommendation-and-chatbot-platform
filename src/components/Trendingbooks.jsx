@@ -1,65 +1,36 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Heart, Star } from './Icons';
-import { booksAPI } from '../services/api';
+import { recAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import './Trendingbooks.css';
 
-const DEFAULT_TRENDING = [
-  {
-    _id: 'default-1',
-    title: 'The Great Gatsby',
-    author: 'F. Scott Fitzgerald',
-    avgRating: 4.8,
-    ratingCount: 1420,
-    coverUrl: 'https://covers.openlibrary.org/b/id/8432047-L.jpg',
-    description: 'Set in the Jazz Age on Long Island, the novel depicts narrator Nick Carraway\'s interactions with mysterious millionaire Jay Gatsby and Gatsby\'s obsession to reunite with his former lover, Daisy Buchanan.'
-  },
-  {
-    _id: 'default-2',
-    title: 'Pride and Prejudice',
-    author: 'Jane Austen',
-    avgRating: 4.9,
-    ratingCount: 2310,
-    coverUrl: 'https://covers.openlibrary.org/b/id/8314482-L.jpg',
-    description: 'A romantic novel of manners following the character development of Elizabeth Bennet, who learns about the repercussions of hasty judgments and comes to appreciate the difference between superficial and actual goodness.'
-  },
-  {
-    _id: 'default-3',
-    title: 'To Kill a Mockingbird',
-    author: 'Harper Lee',
-    avgRating: 4.9,
-    ratingCount: 1980,
-    coverUrl: 'https://covers.openlibrary.org/b/id/8225261-L.jpg',
-    description: 'The unforgettable novel of a childhood in a sleepy Southern town and the crisis of conscience that rocked it, exploring themes of courage, empathy, and racial injustice.'
-  }
-];
-
 export default function TrendingBooks({ onSelectBook, onReadBook }) {
-  const [books, setBooks] = useState(DEFAULT_TRENDING);
+  const [books, setBooks] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
   const { toggleWishlist, isBookWishlisted } = useAuth();
 
-  useEffect(() => {
-    fetchTrendingBooks();
-  }, []);
-
-  const fetchTrendingBooks = async () => {
+  // Fetch AI-generated trending books from backend
+  const fetchTrendingBooks = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await booksAPI.getTrending(8);
+      const data = await recAPI.getTrending(8);
       if (Array.isArray(data) && data.length > 0) {
         setBooks(data);
+        setCurrentIndex(0);
       }
     } catch (err) {
-      console.warn('Could not fetch trending from API, showing curated books:', err.message);
-      // Keep DEFAULT_TRENDING without displaying an intrusive error
+      console.warn('Could not fetch AI trending books:', err.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
+  useEffect(() => {
+    fetchTrendingBooks();
+  }, [fetchTrendingBooks]);
+
+  // Auto-rotate every 6 seconds — #1 Trending → #2 Trending → ...
   useEffect(() => {
     if (books.length <= 1) return;
     const timer = setInterval(() => {
@@ -67,6 +38,18 @@ export default function TrendingBooks({ onSelectBook, onReadBook }) {
     }, 6000);
     return () => clearInterval(timer);
   }, [books.length]);
+
+  if (loading) {
+    return (
+      <div className="trending-container">
+        <h2 className="trending-title">🔥 Trending Now</h2>
+        <div style={{ textAlign: 'center', padding: '60px 0', color: 'rgba(255,255,255,0.8)' }}>
+          <div style={{ fontSize: 32, marginBottom: 12 }}>📚</div>
+          <p style={{ fontSize: 16 }}>Discovering what readers worldwide are buzzing about...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (books.length === 0) return null;
 
@@ -86,6 +69,12 @@ export default function TrendingBooks({ onSelectBook, onReadBook }) {
     }
   };
 
+  // Build cover URL: try coverUrl, then coverImage, then Open Library by title
+  const coverSrc =
+    currentBook.coverUrl ||
+    currentBook.coverImage ||
+    `https://covers.openlibrary.org/b/title/${encodeURIComponent(currentBook.title)}-L.jpg`;
+
   return (
     <div className="trending-container">
       <h2 className="trending-title">🔥 Trending Now</h2>
@@ -93,15 +82,21 @@ export default function TrendingBooks({ onSelectBook, onReadBook }) {
       <div className="trending-content">
         <div className="trending-image-wrapper">
           <img
-            src={currentBook.coverUrl || currentBook.coverImage || 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80'}
+            src={coverSrc}
             alt={currentBook.title}
             className="trending-image"
+            onError={(e) => {
+              e.target.src = 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80';
+            }}
           />
         </div>
 
         <div className="trending-info">
           <div className="trending-text">
-            <p className="trending-rank">#{currentIndex + 1} Trending</p>
+            <p className="trending-rank">
+              #{currentIndex + 1} Trending
+              {currentBook.genre ? ` · ${currentBook.genre}` : ''}
+            </p>
             <h3 className="trending-book-title">{currentBook.title}</h3>
             <p className="trending-author">by {currentBook.author || 'Unknown Author'}</p>
 
@@ -111,18 +106,28 @@ export default function TrendingBooks({ onSelectBook, onReadBook }) {
                   <Star
                     key={i}
                     size={18}
-                    className={i < Math.round(currentBook.avgRating || currentBook.averageRating || 5) ? 'star-filled' : 'star-empty'}
-                    fill={i < Math.round(currentBook.avgRating || currentBook.averageRating || 5) ? 'currentColor' : 'none'}
+                    className={
+                      i < Math.round(currentBook.avgRating || currentBook.averageRating || 5)
+                        ? 'star-filled'
+                        : 'star-empty'
+                    }
+                    fill={
+                      i < Math.round(currentBook.avgRating || currentBook.averageRating || 5)
+                        ? 'currentColor'
+                        : 'none'
+                    }
                   />
                 ))}
               </div>
               <span className="rating-count">
-                ({currentBook.ratingCount || currentBook.ratingsCount || 100}+ reviews)
+                {(currentBook.avgRating || currentBook.averageRating || 4.5).toFixed(1)} ·{' '}
+                ({(currentBook.ratingCount || currentBook.ratingsCount || 100).toLocaleString()}+ reviews)
               </span>
             </div>
 
             <p className="trending-description">
-              {currentBook.description || 'A compelling work of literature that readers across BookWise are actively discovering and sharing.'}
+              {currentBook.description ||
+                'A compelling work of literature that readers across BookWise are actively discovering and sharing.'}
             </p>
           </div>
 
@@ -138,17 +143,26 @@ export default function TrendingBooks({ onSelectBook, onReadBook }) {
             >
               <Heart size={20} fill={isWishlisted ? 'currentColor' : 'none'} />
             </button>
+            <button
+              className="btn-read-now"
+              style={{ background: 'rgba(255,255,255,0.15)', color: 'white', flex: '0 0 auto', padding: '12px 16px' }}
+              onClick={fetchTrendingBooks}
+              title="Refresh trending books"
+            >
+              🔄
+            </button>
           </div>
         </div>
       </div>
 
+      {/* Navigation dots — click to jump to any book */}
       <div className="trending-dots">
         {books.map((_, i) => (
           <button
             key={i}
             onClick={() => setCurrentIndex(i)}
             className={`dot ${i === currentIndex ? 'active' : ''}`}
-            aria-label={`Go to slide ${i + 1}`}
+            aria-label={`Trending #${i + 1}`}
           />
         ))}
       </div>

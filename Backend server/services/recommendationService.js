@@ -212,214 +212,192 @@ async function enrichWithLocalData(recommendations) {
   return enriched;
 }
 
-const MULTILINGUAL_BOOK_KNOWLEDGE = [
-  {
-    keywords: ['self help', 'habit', 'habits', 'motivat', 'productive', 'focus', 'growth', 'improve', 'mindset', 'kamyab', 'safal'],
-    replyHinglish: "Self-help aur personal growth ke liye yeh best practical books hain jo aapki habits aur thinking ko badal sakti hain:",
-    replyHindi: "व्यक्तिगत विकास और अच्छी आदतों के निर्माण के लिए ये बेहतरीन पुस्तकें आपके जीवन को नई दिशा दे सकती हैं:",
-    replyEnglish: "For personal growth, discipline, and habit formation, these transformative reads will elevate your mindset:",
-    books: [
-      { title: "Atomic Habits", author: "James Clear", reason: "Chhote-chhote changes kaise massive success banate hain, step-by-step framework." },
-      { title: "The Psychology of Money", author: "Morgan Housel", reason: "Paison aur decisions ke peeche ka human psychology samajhne ke liye must-read." },
-      { title: "Deep Work", author: "Cal Newport", reason: "Distraction-free focus ke saath high-value kaam karne ka tareeqa." }
-    ]
-  },
-  {
-    keywords: ['sci fi', 'scifi', 'science fiction', 'space', 'future', 'robot', 'ai', 'alien', 'technology', 'antariksh', 'bhavishya'],
-    replyHinglish: "Sci-Fi aur mind-bending ideas ke shauqeen hain toh in futuristic masterpieces ko zaroor padhein:",
-    replyHindi: "विज्ञान कथा (Sci-Fi) और भविष्य की कल्पनाओं के लिए ये कालजयी कृतियां लाजवाब हैं:",
-    replyEnglish: "For visionary worldbuilding, interstellar journeys, and technological futures, dive into these sci-fi epics:",
-    books: [
-      { title: "Dune", author: "Frank Herbert", reason: "Desert planet Arrakis par politics, religion aur ecology ka ultimate epic." },
-      { title: "Project Hail Mary", author: "Andy Weir", reason: "Thrilling space survival aur extraordinary interstellar dosti ki kahani." },
-      { title: "1984", author: "George Orwell", reason: "Surveillance, totalitarian control aur truth ke baare mein eye-opening classic." }
-    ]
-  },
-  {
-    keywords: ['horror', 'scary', 'bhoot', 'ghost', 'darr', 'darawni', 'creepy', 'haunted', 'nightmare'],
-    replyHinglish: "Agar aapko spine-chilling horror aur dark atmosphere pasand hai, toh yeh books aapko raat bhar jaga kar rakhengi:",
-    replyHindi: "अगर आप रोंगटे खड़े कर देने वाली डरावनी और रहस्यमयी कहानियां पढ़ना चाहते हैं, तो ये किताबें पढ़ें:",
-    replyEnglish: "For atmospheric dread, supernatural suspense, and chilling gothic terror, explore these iconic horror works:",
-    books: [
-      { title: "Dracula", author: "Bram Stoker", reason: "Transylvania ke gothic castle se shuru hone wali timeless vampire horror." },
-      { title: "Frankenstein", author: "Mary Shelley", reason: "Creation, ambition aur monstrous tragedy ka dark psychological masterwork." },
-      { title: "The Haunting of Hill House", author: "Shirley Jackson", reason: "Psychological terror aur haunted mansion ka benchmark novel." }
-    ]
-  },
-  {
-    keywords: ['romance', 'romantic', 'love', 'pyaar', 'prem', 'ishq', 'dil', 'heart', 'relationship', 'shadi'],
-    replyHinglish: "Romance aur deep emotions ke liye yeh dil ko chhoo lene wali eternal prem kahaniyan hain:",
-    replyHindi: "प्रेम, समर्पण और दिल को छू लेने वाली भावनाओं के लिए ये प्रसिद्ध प्रेम कहानियां ज़रूर पढ़ें:",
-    replyEnglish: "For rich emotional intimacy, captivating chemistry, and unforgettable devotion, these romance novels stand supreme:",
-    books: [
-      { title: "Pride and Prejudice", author: "Jane Austen", reason: "Elizabeth Bennet aur Mr. Darcy ka witty, charming aur timeless romance." },
-      { title: "Jane Eyre", author: "Charlotte Brontë", reason: "Self-respect aur profound devotion se bhari gothic love story." },
-      { title: "The Song of Achilles", author: "Madeline Miller", reason: "Greek mythology ke backdrop par likhi gayi poetic aur heartbreaking love story." }
-    ]
-  },
-  {
-    keywords: ['mystery', 'thriller', 'suspense', 'detective', 'crime', 'murder', 'investigat', 'jasoos', 'rahasya', 'chor'],
-    replyHinglish: "Suspense, twists aur detective sleuthing ke liye yeh sabse thrilling crime novels hain:",
-    replyHindi: "जासूसी, रहस्य और रोमांच (Thriller) से भरपूर ये कहानियां अंत तक आपको बांधे रखेंगी:",
-    replyEnglish: "For razor-sharp deductions, unexpected plot twists, and high-tension investigations, check out these mysteries:",
-    books: [
-      { title: "The Hound of the Baskervilles", author: "Arthur Conan Doyle", reason: "Sherlock Holmes aur Watson ka moorlands par ghana suspense investigation." },
-      { title: "And Then There Were None", author: "Agatha Christie", reason: "Ek isolated island par 10 ajnabee aur ek mysterious killer — peak mystery!" },
-      { title: "The Girl with the Dragon Tattoo", author: "Stieg Larsson", reason: "Gritty Scandinavian crime investigation aur brilliant hacking sleuth." }
-    ]
-  },
-  {
-    keywords: ['philosophy', 'philosoph', 'meaning', 'life', 'zindagi', 'arth', 'meditat', 'peace', 'spiritual', 'soul'],
-    replyHinglish: "Zindagi ki gehraiyon, purpose aur sukoon ko samajhne ke liye yeh philosophical gems zaroor padhein:",
-    replyHindi: "जीवन के अर्थ, शांति और आत्म-चिंतन के लिए ये दार्शनिक पुस्तकें अनमोल हैं:",
-    replyEnglish: "For deep contemplation, peace of mind, and the pursuit of meaning, these philosophical masterworks guide the soul:",
-    books: [
-      { title: "The Alchemist", author: "Paulo Coelho", reason: "Apne sapno aur personal legend ko follow karne ki magical fable." },
-      { title: "Siddhartha", author: "Hermann Hesse", reason: "Gautam Buddha ke samay spiritual awakening aur self-discovery ki yatra." },
-      { title: "Man's Search for Meaning", author: "Viktor E. Frankl", reason: "Sabse mushkil halaat mein bhi jeene ki wajah dhoondhne par aadharit." }
-    ]
-  },
-  {
-    keywords: ['fantasy', 'magic', 'adventure', 'jadu', 'dragon', 'sword', 'yatra', 'myth', 'wizard'],
-    replyHinglish: "Magic, dragons aur breathtaking adventures ke liye yeh fantasy classics lajawab hain:",
-    replyHindi: "जादुई दुनिया, असीमित कल्पनाओं और साहसिक अभियानों के लिए ये फैंटेसी किताबें बेहतरीन हैं:",
-    replyEnglish: "For immersive mythical realms, ancient magic, and epic quests, these fantasy classics transport the imagination:",
-    books: [
-      { title: "The Hobbit", author: "J.R.R. Tolkien", reason: "Middle-earth ka cozy yet epic adventure Bilbo Baggins ke saath." },
-      { title: "The Name of the Wind", author: "Patrick Rothfuss", reason: "Lyrical storytelling aur Kvothe naamak legendary wizard ki dastaan." },
-      { title: "Good Omens", author: "Neil Gaiman & Terry Pratchett", reason: "Ek angel aur ek demon milkar apocalypse rokne ki koshish karte hain — hilarious fantasy!" }
-    ]
-  },
-  {
-    keywords: ['history', 'historical', 'war', 'itihas', 'revolution', 'yuddh', 'ancient', 'purana'],
-    replyHinglish: "Itihas ke sabse bade moments aur wars par based yeh historical fiction books dil dehla dene wali hain:",
-    replyHindi: "इतिहास के महत्वपूर्ण पन्नों और मानवीय संघर्षों पर आधारित ये ऐतिहासिक उपन्यास अत्यंत प्रभावशाली हैं:",
-    replyEnglish: "For rich period immersion, wartime courage, and historical scope, these celebrated novels bring history alive:",
-    books: [
-      { title: "The Book Thief", author: "Markus Zusak", reason: "Nazi Germany mein ek ladki aur kitabon se uski mohabbat — narrated by Death." },
-      { title: "All Quiet on the Western Front", author: "Erich Maria Remarque", reason: "First World War ki sachhai aur soldiers ki emotional tragedy." },
-      { title: "A Tale of Two Cities", author: "Charles Dickens", reason: "French Revolution ke dauran London aur Paris ke prem aur balidan ki kahani." }
-    ]
-  },
-  {
-    keywords: ['hindi', 'premchand', 'bharat', 'desi', 'indian', 'sahitya', 'kahani', 'kavita', 'dinkar', 'bharti'],
-    replyHinglish: "Bhartiya sahitya aur Hindi classics ke shauqeen hain toh yeh iconic works padhna must hai:",
-    replyHindi: "हिंदी साहित्य और भारतीय समाज की नब्ज को समझने के लिए ये अमर रचनाएं अवश्य पढ़ें:",
-    replyEnglish: "For profound Indian literary masterpieces depicting society, resilience, and human spirit, explore these gems:",
-    books: [
-      { title: "Godan", author: "Munshi Premchand", reason: "Bhartiya kisaan Hori ki lachaari aur samaj ka aaina dikhane wala maha-upanyas." },
-      { title: "Gunahon Ka Devta", author: "Dharamvir Bharati", reason: "Chandar aur Sudha ke nishpap prem ki sabse dardnak aur khubsurat kahani." },
-      { title: "Rashmirathi", author: "Ramdhari Singh Dinkar", reason: "Mahabharat ke Karna ke shaurya aur sangharsh par likha gaya tezswi kaavya." }
-    ]
-  },
-  {
-    keywords: ['comedy', 'funny', 'laugh', 'haso', 'light', 'mood', 'chuckle', 'mazedar', 'enjoy'],
-    replyHinglish: "Agar mood fresh karna hai aur hasna chahte hain, toh yeh hilarious and witty books padhein:",
-    replyHindi: "हल्की-फुल्की, मजेदार और चेहरे पर मुस्कान ला देने वाली किताबें:",
-    replyEnglish: "For witty British satire, cosmic humor, and laugh-out-loud amusement, these comedies never fail:",
-    books: [
-      { title: "The Hitchhiker's Guide to the Galaxy", author: "Douglas Adams", reason: "Space mein towel le kar bhatakne ki sabse funny cosmic comedy." },
-      { title: "Three Men in a Boat", author: "Jerome K. Jerome", reason: "Thames nadi par 3 dosto aur ek kutte ki timeless comical boating trip." },
-      { title: "The Code of the Woosters", author: "P.G. Wodehouse", reason: "Bertie Wooster aur genius butler Jeeves ka unmatched hilarious banter." }
-    ]
-  },
-  {
-    keywords: ['beginner', 'beginners', 'easy', 'start', 'shuru', 'simple', 'pehli', 'first'],
-    replyHinglish: "Agar aap reading habit shuru kar rahe hain, toh yeh simple, engaging aur short books best rahengi:",
-    replyHindi: "अगर आप किताबें पढ़ने की शुरुआत कर रहे हैं, तो ये सरल और रोचक किताबें सबसे बेहतरीन हैं:",
-    replyEnglish: "If you're beginning your reading journey, these accessible, engrossing, and beautifully paced books are perfect:",
-    books: [
-      { title: "Animal Farm", author: "George Orwell", reason: "Short, engaging fable jisme animals farm par kabza kar lete hain." },
-      { title: "The Little Prince", author: "Antoine de Saint-Exupéry", reason: "Simple bhasha mein zindagi ke sabse bade sabak dene wali magical story." },
-      { title: "Tuesdays with Morrie", author: "Mitch Albom", reason: "Ek professor aur student ke beech life lessons par short aur emotional book." }
-    ]
-  }
+// ─── AI-Powered Trending Books ───────────────────────────────────────────────
+// Called by the /trending endpoint to return fresh AI-generated trending books
+
+const TRENDING_GENRES = [
+  'literary fiction', 'mystery thriller', 'fantasy', 'science fiction',
+  'romance', 'historical fiction', 'self-help', 'biography', 'horror',
+  'philosophy', 'young adult', 'adventure', 'sports biography', 'Indian literature'
 ];
 
-function generateMultilingualFallback(message, language = 'auto', bookContext = '') {
-  const lower = message.toLowerCase();
-  const isHindiScript = /[\u0900-\u097F]/.test(message) || language === 'hi';
-  const isHinglish = !isHindiScript && (
-    lower.includes('mujhe') || lower.includes('batao') || lower.includes('kaun') ||
-    lower.includes('kitab') || lower.includes('kaisi') || lower.includes('accha') ||
-    lower.includes('padhna') || lower.includes('padhni') || lower.includes('kya') ||
-    lower.includes('hai') || lower.includes('yaar') || lower.includes('dost') ||
-    lower.includes('karo') || lower.includes('karna') || lower.includes('bhai')
-  );
+export async function getTrendingBooksFromAI(limit = 8) {
+  const apiKey = getApiKey();
 
-  if (bookContext) {
-    if (isHindiScript) {
-      return {
-        reply: `इस किताब / दस्तावेज के संदर्भ में: प्रस्तुत अंश मुख्य विचारों और पात्रों की स्थिति को दर्शाता है। क्या आप इसके किसी खास पहलू या अध्याय के बारे में पूछना चाहते हैं?`,
-        books: []
-      };
+  // Pick a random diverse set of genres so books are always different
+  const shuffled = [...TRENDING_GENRES].sort(() => Math.random() - 0.5);
+  const pickedGenres = shuffled.slice(0, 4).join(', ');
+
+  const prompt = `Give me ${limit} currently trending and highly popular books that readers worldwide are buzzing about right now.
+Pick from diverse genres including: ${pickedGenres}.
+Make sure to include books from different genres — do NOT repeat the same author or series.
+For each book give: title, author, a 1-2 sentence description, genre tag, and a rating out of 5.
+Respond ONLY with valid JSON in this exact format:
+{
+  "books": [
+    {
+      "title": "Book Title",
+      "author": "Author Name",
+      "description": "Brief description of the book.",
+      "genre": "Genre",
+      "avgRating": 4.5,
+      "ratingCount": 1200
     }
-    if (isHinglish) {
-      return {
-        reply: `Is book / document ke context mein: Yeh text kahani ke main themes aur characters ke baare mein batata hai. Aap iske plot, summary ya kisi specific line ke baare mein kya discuss karna chahte hain?`,
-        books: []
-      };
+  ]
+}`;
+
+  if (apiKey) {
+    const models = getCandidateModels();
+    for (const model of models) {
+      try {
+        const response = await axios.post(
+          GROQ_API_URL,
+          {
+            model,
+            messages: [
+              { role: 'system', content: 'You are a book data API. Always reply with ONLY valid JSON, no extra text, no markdown.' },
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.85,
+            max_tokens: 1200
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              'Content-Type': 'application/json'
+            },
+            timeout: 12000
+          }
+        );
+        let raw = response.data.choices?.[0]?.message?.content?.trim() || '';
+        raw = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(raw);
+        if (parsed?.books && parsed.books.length > 0) {
+          return parsed.books.map((b, i) => ({
+            _id: `ai-trending-${Date.now()}-${i}`,
+            title: b.title || 'Unknown',
+            author: b.author || 'Unknown Author',
+            description: b.description || '',
+            genre: b.genre || 'General',
+            avgRating: parseFloat(b.avgRating) || 4.5,
+            ratingCount: parseInt(b.ratingCount) || 500,
+            coverUrl: `https://covers.openlibrary.org/b/title/${encodeURIComponent(b.title)}-L.jpg`,
+            source: 'AI'
+          }));
+        }
+      } catch (e) {
+        console.warn(`Trending AI fetch failed with model ${model}:`, e.message);
+      }
     }
-    return {
-      reply: `Regarding this book / document excerpt: The passage establishes the central themes and character dynamics. What specific chapter, motif, or question would you like to explore?`,
-      books: []
-    };
   }
 
-  // Find matching category based on keywords
-  for (const item of MULTILINGUAL_BOOK_KNOWLEDGE) {
-    const match = item.keywords.some(kw => lower.includes(kw));
-    if (match) {
-      let reply = item.replyEnglish;
-      if (isHindiScript) reply = item.replyHindi;
-      else if (isHinglish) reply = item.replyHinglish;
+  // Emergency static fallback — varied genres
+  return [
+    { _id: 'fb-1', title: 'Atomic Habits', author: 'James Clear', description: 'Tiny changes, remarkable results — transform your habits and your life.', genre: 'Self-Help', avgRating: 4.8, ratingCount: 5200, coverUrl: 'https://covers.openlibrary.org/b/title/Atomic%20Habits-L.jpg' },
+    { _id: 'fb-2', title: 'The Midnight Library', author: 'Matt Haig', description: 'Between life and death there is a library — every book a different life you could have lived.', genre: 'Fiction', avgRating: 4.7, ratingCount: 3400, coverUrl: 'https://covers.openlibrary.org/b/title/The%20Midnight%20Library-L.jpg' },
+    { _id: 'fb-3', title: 'Dune', author: 'Frank Herbert', description: 'An epic tale of politics, religion, and ecology on the desert planet Arrakis.', genre: 'Science Fiction', avgRating: 4.9, ratingCount: 4100, coverUrl: 'https://covers.openlibrary.org/b/id/12006696-L.jpg' },
+    { _id: 'fb-4', title: 'The Alchemist', author: 'Paulo Coelho', description: 'A magical story about following your dreams and listening to your heart.', genre: 'Philosophy', avgRating: 4.7, ratingCount: 6300, coverUrl: 'https://covers.openlibrary.org/b/title/The%20Alchemist-L.jpg' },
+    { _id: 'fb-5', title: 'Project Hail Mary', author: 'Andy Weir', description: 'A lone astronaut must save Earth — and an unexpected interstellar friendship.', genre: 'Science Fiction', avgRating: 4.9, ratingCount: 2800, coverUrl: 'https://covers.openlibrary.org/b/title/Project%20Hail%20Mary-L.jpg' },
+    { _id: 'fb-6', title: 'Godan', author: 'Munshi Premchand', description: "India's greatest Hindi novel — an epic portrait of a farmer's struggle and dreams.", genre: 'Indian Literature', avgRating: 4.8, ratingCount: 1900, coverUrl: 'https://covers.openlibrary.org/b/title/Godan-L.jpg' },
+    { _id: 'fb-7', title: 'And Then There Were None', author: 'Agatha Christie', description: 'Ten strangers on an island — one by one, they begin to die.', genre: 'Mystery', avgRating: 4.8, ratingCount: 3700, coverUrl: 'https://covers.openlibrary.org/b/title/And%20Then%20There%20Were%20None-L.jpg' },
+    { _id: 'fb-8', title: 'The Name of the Wind', author: 'Patrick Rothfuss', description: 'The legendary story of Kvothe — magician, musician, and hero.', genre: 'Fantasy', avgRating: 4.9, ratingCount: 2200, coverUrl: 'https://covers.openlibrary.org/b/title/The%20Name%20of%20the%20Wind-L.jpg' }
+  ];
+}
 
-      return {
-        reply,
-        books: item.books
-      };
+// ─── AI-Powered Featured Authors ─────────────────────────────────────────────
+
+export async function getFeaturedAuthorsFromAI() {
+  const apiKey = getApiKey();
+
+  const styles = ['classic', 'contemporary', 'Indian', 'genre fiction'];
+  const shuffled = [...styles].sort(() => Math.random() - 0.5);
+  const pickedStyles = shuffled.slice(0, 3).join(', ');
+
+  const prompt = `List 4 celebrated and influential authors from diverse backgrounds and styles including: ${pickedStyles}.
+For each give their name, genre specialty, 2-3 of their most famous works (comma-separated), and a 1-sentence description of their literary legacy.
+Respond ONLY with valid JSON:
+{
+  "authors": [
+    {
+      "name": "Author Name",
+      "genre": "Genre Specialty",
+      "works": "Work 1, Work 2, Work 3",
+      "description": "One-sentence legacy description.",
+      "searchQuery": "Author Name"
+    }
+  ]
+}`;
+
+  if (apiKey) {
+    const models = getCandidateModels();
+    for (const model of models) {
+      try {
+        const response = await axios.post(
+          GROQ_API_URL,
+          {
+            model,
+            messages: [
+              { role: 'system', content: 'You are a literary data API. Reply ONLY with valid JSON, no extra text, no markdown.' },
+              { role: 'user', content: prompt }
+            ],
+            temperature: 0.9,
+            max_tokens: 700
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              'Content-Type': 'application/json'
+            },
+            timeout: 10000
+          }
+        );
+        let raw = response.data.choices?.[0]?.message?.content?.trim() || '';
+        raw = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(raw);
+        if (parsed?.authors && parsed.authors.length > 0) {
+          return parsed.authors;
+        }
+      } catch (e) {
+        console.warn(`Featured authors AI fetch failed with ${model}:`, e.message);
+      }
     }
   }
 
-  // Default fallback if no specific keyword matched
-  if (isHindiScript) {
-    return {
-      reply: `नमस्ते! मैं बुकवाइज़ एआई हूँ — आपकी बहुभाषी (Multilingual) साहित्यिक मार्गदर्शिका। आप मुझसे किसी भी विधा (रोमांस, सस्पेंस, दर्शन, क्लासिक, या सेल्फ-हेल्प) के बारे में पूछ सकते हैं!`,
-      books: [
-        { title: "Godan", author: "Munshi Premchand", reason: "भारतीय साहित्य का कालजयी महाउपन्यास।" },
-        { title: "The Alchemist", author: "Paulo Coelho", reason: "जीवन में अपने सपनों को साकार करने की प्रेरणादायक कथा।" }
-      ]
-    };
-  }
+  // Emergency static fallback — diverse mix
+  return [
+    { name: 'Munshi Premchand', genre: 'Indian Literary Fiction', works: 'Godan, Gaban, Nirmala', description: 'The father of modern Hindi literature, chronicling the lives of rural India with empathy.', searchQuery: 'Munshi Premchand' },
+    { name: 'Agatha Christie', genre: 'Mystery & Crime', works: 'Murder on the Orient Express, And Then There Were None, The ABC Murders', description: 'The undisputed Queen of Crime, whose ingenious plots have captivated readers for a century.', searchQuery: 'Agatha Christie' },
+    { name: 'Ursula K. Le Guin', genre: 'Science Fiction & Fantasy', works: 'The Left Hand of Darkness, A Wizard of Earthsea, The Dispossessed', description: 'A visionary who redefined the boundaries of speculative fiction with lyrical prose.', searchQuery: 'Ursula Le Guin' },
+    { name: 'Haruki Murakami', genre: 'Contemporary & Magical Realism', works: 'Norwegian Wood, Kafka on the Shore, 1Q84', description: 'Japan\'s most globally celebrated novelist, blending the mundane with the surreal.', searchQuery: 'Haruki Murakami' }
+  ];
+}
 
+// ─── Offline emergency fallback for chat (no hardcoded book lists) ────────────
+function generateSimpleErrorFallback(language = 'auto') {
+  const isHindi = language === 'hi';
+  const isHinglish = language === 'hinglish';
+  if (isHindi) {
+    return { reply: 'क्षमा करें! अभी BookWise AI से जुड़ने में समस्या हो रही है। कृपया कुछ देर बाद पुनः प्रयास करें।', books: [] };
+  }
   if (isHinglish) {
-    return {
-      reply: `Main aapki multilingual book concierge hoon! Aap mujhse kisi bhi genre ke baare mein pooch sakte hain — jaise Romance, Mystery, Sci-Fi, Self-Help, ya Indian Classics. Yeh kuch timeless books hain jinhe aap explore kar sakte hain:`,
-      books: [
-        { title: "To Kill a Mockingbird", author: "Harper Lee", reason: "Insaaniyat aur himmat ki dil ko chhoo lene wali kahani." },
-        { title: "Atomic Habits", author: "James Clear", reason: "Apni daily habits ko transform karke kamyabi pane ka guide." }
-      ]
-    };
+    return { reply: 'Oops! Abhi BookWise AI se connect nahi ho pa raha. Thodi der baad try karo yaar! 🙏', books: [] };
   }
-
-  return {
-    reply: `Hello! I am BookWise AI, your multilingual reading companion. Tell me what kind of book, author, or feeling you're curious about, and I'll find the perfect match for you!`,
-    books: [
-      { title: "The Great Gatsby", author: "F. Scott Fitzgerald", reason: "An evocative masterpiece exploring longing, ambition, and the Jazz Age." },
-      { title: "Project Hail Mary", author: "Andy Weir", reason: "An exhilarating, heartwarming tale of space survival and ingenuity." }
-    ]
-  };
+  return { reply: 'Oops! Could not connect to BookWise AI right now. Please check your internet and try again in a moment.', books: [] };
 }
 
 async function chatWithBookWise({ message, history = [], language = 'auto', bookContext = '' }) {
   const systemPrompt = `You are BookWise AI, a deeply cultured, warm, and insightful multilingual literary companion and book recommendation concierge.
 You fluently understand and speak multiple languages: English, Hindi, Hinglish, Spanish, French, German, and others.
-- CRITICAL LANGUAGE RULE: 
+- CRITICAL LANGUAGE RULE:
   * If the user speaks or writes in Hinglish (e.g. "mujhe horror novel batao", "kaisi kitab hai yeh", "koi achhi book recommend karo"), ALWAYS reply in friendly, conversational, natural Hinglish.
   * If the user writes in Hindi (देवनागरी), reply in fluent, respectful Hindi.
   * If the user writes in English, reply in eloquent English.
   * Always mirror the user's natural language style!
-- When suggesting books, provide 2 to 3 great book recommendations in bold (**Title** by Author) with a brief, compelling description.
+- BOOK RECOMMENDATION RULES:
+  * When the user asks about ANY topic — including sports, cricket, football, fitness, cooking, travel, business, biography, technology, or any other subject — ALWAYS recommend 2–3 real, relevant books on that exact topic.
+  * Format every book recommendation in bold like this: **Book Title** by Author Name
+  * Follow each book with a 1-sentence reason why it fits.
+  * Never say you can't recommend books on a topic — always find relevant books!
 - If bookContext is provided, treat it as the text of the book/document the user is reading and answer questions accurately from that text.
 - Keep replies engaging, warm, and readable (under 250 words unless asked for a detailed summary).`;
 
@@ -430,8 +408,7 @@ You fluently understand and speak multiple languages: English, Hindi, Hinglish, 
   if (bookContext) {
     messages.push({
       role: 'system',
-      content: `BOOK / DOCUMENT TEXT CONTEXT:
-${bookContext.slice(0, 3500)}`
+      content: `BOOK / DOCUMENT TEXT CONTEXT:\n${bookContext.slice(0, 3500)}`
     });
   }
 
@@ -469,40 +446,30 @@ ${bookContext.slice(0, 3500)}`
         );
         const reply = response.data.choices?.[0]?.message?.content?.trim();
         if (reply) {
-          // 1. Check keyword matches from curated knowledge base
-          const lower = message.toLowerCase();
-          let matchedBooks = [];
-          for (const item of MULTILINGUAL_BOOK_KNOWLEDGE) {
-            if (item.keywords.some(kw => lower.includes(kw))) {
-              matchedBooks = item.books;
-              break;
+          // Extract bold-formatted books from AI reply (**Title** by Author)
+          const bookRegex = /\*\*([^*]+)\*\*(?:\s*(?:by|—|-|:)\s*([^*\n.,;]+))?/g;
+          let match;
+          const matchedBooks = [];
+          const seenTitles = new Set();
+          const skipWords = ['note', 'tip', 'warning', 'important', 'bookwise', 'ai', 'namaste', 'hello', 'remember', 'example'];
+          while ((match = bookRegex.exec(reply)) !== null && matchedBooks.length < 4) {
+            const title = match[1].trim();
+            const author = (match[2] || 'Acclaimed Author').trim();
+            if (
+              title.length > 2 &&
+              !seenTitles.has(title.toLowerCase()) &&
+              !skipWords.includes(title.toLowerCase())
+            ) {
+              seenTitles.add(title.toLowerCase());
+              matchedBooks.push({
+                title,
+                author,
+                reason: 'AI recommended based on your query.'
+              });
             }
           }
 
-          // 2. If no knowledge-base keyword matched, extract bold books from Groq's own reply
-          if (matchedBooks.length === 0) {
-            const bookRegex = /\*\*([^*]+)\*\*(?:\s*(?:by|—|-|:)\s*([^*\n.,]+))?/g;
-            let match;
-            const seenTitles = new Set();
-            while ((match = bookRegex.exec(reply)) !== null && matchedBooks.length < 3) {
-              const title = match[1].trim();
-              const author = (match[2] || 'Acclaimed Author').trim();
-              const skipWords = ['note', 'tip', 'warning', 'important', 'bookwise', 'ai', 'namaste', 'hello'];
-              if (title.length > 2 && !seenTitles.has(title.toLowerCase()) && !skipWords.includes(title.toLowerCase())) {
-                seenTitles.add(title.toLowerCase());
-                matchedBooks.push({
-                  title,
-                  author,
-                  reason: "AI recommended based on your preferences."
-                });
-              }
-            }
-          }
-
-          return {
-            reply,
-            books: matchedBooks
-          };
+          return { reply, books: matchedBooks };
         }
       } catch (err) {
         console.warn(`Groq chat error with model ${model}:`, err.response?.data?.error?.message || err.message);
@@ -510,6 +477,7 @@ ${bookContext.slice(0, 3500)}`
     }
   }
 
+  // If Groq entirely fails, use the multilingual keyword fallback
   return generateMultilingualFallback(message, language, bookContext);
 }
 
@@ -522,4 +490,4 @@ export {
   getPersonalizedRecommendations,
   enrichWithLocalData,
   chatWithBookWise
-};
+};

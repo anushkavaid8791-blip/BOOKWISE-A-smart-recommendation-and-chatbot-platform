@@ -5,6 +5,27 @@ import * as recService from '../services/recommendationService.js';
 
 const router = express.Router();
 
+// GET /api/recommendations/trending — AI-generated diverse trending books (changes on each call)
+router.get('/trending', async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 8;
+    const books = await recService.getTrendingBooksFromAI(limit);
+    res.json({ success: true, books });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/recommendations/authors — AI-generated featured authors (diverse, changes on each call)
+router.get('/authors', async (req, res) => {
+  try {
+    const authors = await recService.getFeaturedAuthorsFromAI();
+    res.json({ success: true, authors });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // GET /api/recommendations/genre?genre=romance
 router.get('/genre', async (req, res) => {
   try {
