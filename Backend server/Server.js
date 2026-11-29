@@ -20,9 +20,9 @@ import dns from 'dns';
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 // Routes — jaise jaise files banti jayengi, yahan uncomment karte jaana
-import authRoutes from './routes/AuthRoutes.js';
-import userRoutes from './routes/UserRoutes.js';
-import bookRoutes from './routes/BookRoutes.js';
+import AuthRoutes from './routes/AuthRoutes.js';
+import UserRoutes from './routes/UserRoutes.js';
+import BookRoutes from './routes/BookRoutes.js';
 import recommendationRoutes from './routes/recommendationRoutes.js';
 
 // ===== 2. App Initialize =====
