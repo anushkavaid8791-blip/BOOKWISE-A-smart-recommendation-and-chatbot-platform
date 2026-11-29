@@ -4,7 +4,7 @@ import { auth } from "../firebase";
 import { useNavigate, Link } from "react-router-dom";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
-import "./Signup.css";
+import "./signup.css";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
