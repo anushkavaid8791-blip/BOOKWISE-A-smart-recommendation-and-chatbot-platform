@@ -1,6 +1,6 @@
 import express from 'express';
 import { searchBooks, getBookById, getTrendingBooks, rateBook, getBookContent } from '../services/bookService.js';
-import { verifyToken, verifyTokenOptional } from '../middleware/auth.js';
+import { verifyToken, verifyTokenOptional } from '../middleware/Auth.js';
 
 const router = express.Router();
 
