@@ -1,5 +1,5 @@
 import express from 'express';
-import { googleSignIn, getCurrentUser, logout } from '../controllers/AuthController.js';
+import { googleSignIn, getCurrentUser, logout } from '../controllers/Authcontroller.js';
 import { verifyToken } from '../middleware/Auth.js';
 
 const router = express.Router();
